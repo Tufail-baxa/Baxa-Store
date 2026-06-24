@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Baxa Store — Stock Manager</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-bg">
+    <div class="arch arch-left"></div>
+    <div class="arch arch-right"></div>
+    <div class="login-card">
+      <div class="brand-mark">
+        <div class="brand-icon">🕌</div>
+        <div class="brand-name">Baxa Store</div>
+        <div class="brand-sub">Thobes · Attar · Perfumes</div>
+      </div>
+      <div class="gold-divider"></div>
+      <p class="login-prompt">Panel & Password Nakho</p>
+
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="owner" onclick="selectRole('owner')">👔 Owner</button>
+        <button class="role-tab" data-role="salesman" onclick="selectRole('salesman')">🧾 Salesman</button>
+      </div>
+
+      <div class="pass-wrap">
+        <input type="password" id="passwordInput" class="pass-input" placeholder="Password nakho..."/>
+        <button class="eye-btn" onclick="togglePass()">👁</button>
+      </div>
+      <div id="loginError" class="login-error hidden">❌ Wrong password!</div>
+      <button class="login-btn" onclick="doLogin()">Login →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="appScreen" class="screen">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-icon">🕌</span>
+      <div>
+        <div class="header-title">Baxa Store</div>
+        <div class="header-role" id="headerRole">—</div>
+      </div>
+    </div>
+    <button class="switch-btn" onclick="logout()">⇄ Logout</button>
+  </header>
+
+  <!-- Low stock alert -->
+  <div id="alertBar" class="alert-bar hidden">
+    <span style="font-size:20px">⚠️</span>
+    <div id="alertText"></div>
+  </div>
+
+  <!-- Owner stats -->
+  <div id="statsRow" class="stats-row hidden">
+    <div class="stat-card" style="border-top-color:#C9A84C">
+      <div class="stat-icon">📦</div>
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-lbl">Total Pieces / Bottles</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#1B5E3B">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num" id="statValue" style="color:#1B5E3B">AED 0</div>
+      <div class="stat-lbl">Stock Value</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#8B1A2A">
+      <div class="stat-icon">🔔</div>
+      <div class="stat-num" id="statLow" style="color:#8B1A2A">0</div>
+      <div class="stat-lbl">Low Stock Alerts</div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab active" id="tabThobe" onclick="switchTab('thobe')">👘 Thobes</button>
+    <button class="tab" id="tabAttar" onclick="switchTab('attar')">🧴 Attar & Perfumes</button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search..." oninput="renderTable()"/>
+    <button class="add-btn hidden" id="addBtn" onclick="openAddModal()">+ Add Item</button>
+  </div>
+
+  <!-- Table container -->
+  <div class="table-wrap">
+    <table class="stock-table" id="stockTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODALS
+════════════════════════════════════════ -->
+
+<!-- Sell Modal -->
+<div class="overlay hidden" id="sellOverlay">
+  <div class="modal">
+    <div class="gold-bar"></div>
+    <h3 class="modal-title">🛒 Sale Karo</h3>
+    <p id="sellItemName" style="color:#555;margin-bottom:16px;font-weight:600"></p>
+    <div id="sellSizeWrap" class="form-group hidden">
+      <label class="lbl">Size Pasand Karo</label>
+      <div class="size-chips" id="sellSizeChips"></div>
+    </div>
+    <div class="form-group">
+      <label class="lbl" id="sellQtyLabel">Quantity</label>
+      <input type="number" id="sellQty" class="inp" min="1" value="1"/>
+    </div>
+    <div class="modal-btns">
+      <button class="save-btn" onclick="commitSell()">✓ Sell Confirm Karo</button>
+      <button class="cancel-btn" onclick="closeModal('sellOverlay')">Raddo Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="overlay hidden" id="addOverlay">
+  <div class="modal modal-scroll">
+    <div class="gold-bar"></div>
+    <h3 class="modal-title" id="addModalTitle">➕ Navo Item Add Karo</h3>
+    <div id="addFormFields"></div>
+    <div class="modal-btns">
+      <button class="save-btn" onclick="commitAdd()">✓ Add Karo</button>
+      <button class="cancel-btn" onclick="closeModal('addOverlay')">Raddo Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay hidden" id="editOverlay">
+  <div class="modal modal-scroll">
+    <div class="gold-bar"></div>
+    <h3 class="modal-title">✏️ Item Update Karo</h3>
+    <div id="editFormFields"></div>
+    <div class="modal-btns">
+      <button class="save-btn" onclick="commitEdit()">✓ Save Karo</button>
+      <button class="cancel-btn" onclick="closeModal('editOverlay')">Raddo Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="overlay hidden" id="delOverlay">
+  <div class="modal" style="max-width:360px;text-align:center">
+    <div class="gold-bar"></div>
+    <div style="font-size:44px;margin:16px 0">🗑️</div>
+    <h3 style="color:#8B1A2A;margin:0 0 8px">Delete Karvu Chhe?</h3>
+    <p id="delItemName" style="color:#555;margin-bottom:24px"></p>
+    <div class="modal-btns">
+      <button class="save-btn" style="background:linear-gradient(135deg,#8B1A2A,#c0392b)" onclick="commitDelete()">Ha, Delete Karo</button>
+      <button class="cancel-btn" onclick="closeModal('delOverlay')">Raddo Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
